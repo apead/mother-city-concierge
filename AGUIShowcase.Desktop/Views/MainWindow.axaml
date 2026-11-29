@@ -1,0 +1,53 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:AGUIShowcase.Desktop.ViewModels"
+        xmlns:views="using:AGUIShowcase.Desktop.Views"
+        x:Class="AGUIShowcase.Desktop.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="AG-UI Showcase · Avalonia + .NET 11"
+        Width="1440" Height="900" MinWidth="1000" MinHeight="620"
+        Background="{StaticResource PageBrush}">
+  <Grid ColumnDefinitions="260,*">
+
+    <!-- Navigation -->
+    <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="18,18,18,12">
+          <TextBlock Classes="heading" Text="AG-UI Showcase" />
+          <TextBlock Classes="muted" Text="Avalonia · .NET 11 · AG-UI .NET SDK" FontSize="12" />
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Bottom" Margin="14" Spacing="6">
+          <TextBlock Classes="muted" Text="Agent server" FontSize="12" />
+          <TextBox Name="ServerBox" Text="{Binding ServerUrl}" />
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Ellipse Width="9" Height="9" Classes.connected="{Binding IsConnected}">
+              <Ellipse.Styles>
+                <Style Selector="Ellipse">
+                  <Setter Property="Fill" Value="{StaticResource BadBrush}" />
+                </Style>
+                <Style Selector="Ellipse.connected">
+                  <Setter Property="Fill" Value="{StaticResource GoodBrush}" />
+                </Style>
+              </Ellipse.Styles>
+            </Ellipse>
+            <TextBlock Grid.Column="1" Margin="8,0" VerticalAlignment="Center" FontSize="12" Text="{Binding Connection}" />
+            <Button Grid.Column="2" Content="Check" FontSize="12" Command="{Binding CheckConnectionCommand}" />
+          </Grid>
+        </StackPanel>
+        <ListBox Classes="nav" Background="Transparent" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:ScenarioViewModel">
+              <Grid ColumnDefinitions="30,*,Auto">
+                <TextBlock Text="{Binding Info.Icon}" />
+                <TextBlock Grid.Column="1" Text="{Binding Info.Title}" />
+                <TextBlock Grid.Column="2" Text="●" Foreground="{StaticResource AccentBrush}" IsVisible="{Binding IsRunning}" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
+
+    <views:ScenarioView Grid.Column="1" DataContext="{Binding SelectedPage}" />
+  </Grid>
+</Window>

@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AGUIShowcase.Desktop.ViewModels"
+             x:Class="AGUIShowcase.Desktop.Views.SurfaceView"
+             x:DataType="vm:TripSurface">
+  <ScrollViewer>
+    <StackPanel Margin="8" Spacing="10">
+      <TextBlock Classes="muted" IsVisible="{Binding !HasPlan}" TextWrapping="Wrap"
+                 Text="No plan yet. Ask for one and watch the agent write it into this panel." />
+      <StackPanel Spacing="4" IsVisible="{Binding HasPlan}">
+        <TextBlock FontSize="24" FontWeight="SemiBold" Text="{Binding Destination}" />
+        <TextBlock Classes="muted" Text="{Binding Summary}" TextWrapping="Wrap" />
+      </StackPanel>
+      <Grid ColumnDefinitions="150,*,Auto" IsVisible="{Binding HasPlan}">
+        <StackPanel Spacing="3">
+          <TextBlock Classes="muted" FontSize="12" Text="Travellers" />
+          <NumericUpDown Value="{Binding Travelers}" Minimum="1" Maximum="12" FormatString="0" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Spacing="8" Margin="16,0">
+          <TextBlock Classes="muted" FontSize="12" Text="Length" />
+          <TextBlock FontSize="16" Text="{Binding Length}" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="8">
+          <TextBlock Classes="muted" FontSize="12" Text="Budget (ZAR)" />
+          <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding Budget}" />
+        </StackPanel>
+      </Grid>
+      <TextBlock Foreground="{StaticResource WarnBrush}" IsVisible="{Binding IsEdited}" TextWrapping="Wrap"
+                 Text="You edited the plan. The agent sees it with your next message: try “Update the budget”." />
+      <Border Classes="card" IsVisible="{Binding HasHotel}">
+        <StackPanel Spacing="4">
+          <TextBlock FontWeight="SemiBold" Text="{Binding HotelName, StringFormat='🏨 {0}'}" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" Text="{Binding HotelPrice}" />
+        </StackPanel>
+      </Border>
+      <Border Classes="card" BorderBrush="{StaticResource GoodBrush}" IsVisible="{Binding IsBooked}">
+        <StackPanel Spacing="4">
+          <TextBlock FontWeight="SemiBold" Text="🎉 Booked" />
+          <SelectableTextBlock Classes="mono" Text="{Binding ConfirmationCode}" />
+          <TextBlock Classes="muted" Text="{Binding BookingLine}" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+      <ItemsControl ItemsSource="{Binding Days}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Spacing="10" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:TripDayCard">
+            <Border Classes="card">
+              <StackPanel Spacing="4">
+                <TextBlock FontWeight="SemiBold" Text="{Binding Heading}" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding Activities}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ActivityRow">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding Text, StringFormat='• {0}'}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Content="✕" FontSize="11" Padding="7,2" Background="Transparent"
+                                ToolTip.Tip="Remove" Command="{Binding RemoveCommand}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

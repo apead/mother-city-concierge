@@ -1,0 +1,186 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AGUIShowcase.Desktop.ViewModels"
+             xmlns:views="using:AGUIShowcase.Desktop.Views"
+             xmlns:a2ui="using:AGUI.A2UI.Avalonia"
+             x:Class="AGUIShowcase.Desktop.Views.ScenarioView"
+             x:DataType="vm:ScenarioViewModel">
+  <Grid ColumnDefinitions="*,4,440">
+
+    <!-- Conversation -->
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Top" Margin="24,18,24,8" Spacing="8">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Classes="heading" Text="{Binding Info.Title}" />
+          <Button Grid.Column="1" Content="New thread" Command="{Binding ClearCommand}" />
+        </Grid>
+        <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Info.Description}" />
+      </StackPanel>
+
+      <!-- Composer -->
+      <StackPanel DockPanel.Dock="Bottom" Margin="24,8,24,12">
+        <ItemsControl Name="Suggestions" ItemsSource="{Binding Info.Suggestions}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <Button Classes="suggestion" Content="{Binding}" CommandParameter="{Binding}"
+                      Command="{Binding $parent[ItemsControl].((vm:ScenarioViewModel)DataContext).SuggestCommand}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Grid ColumnDefinitions="*,Auto,Auto">
+          <TextBox Text="{Binding Draft}" PlaceholderText="Message the agent…" MinHeight="40" VerticalContentAlignment="Center">
+            <TextBox.KeyBindings>
+              <KeyBinding Gesture="Enter" Command="{Binding SendCommand}" />
+            </TextBox.KeyBindings>
+          </TextBox>
+          <Button Grid.Column="1" Classes="accent" Content="Send" MinHeight="40" VerticalContentAlignment="Center" Margin="8,0,0,0" Command="{Binding SendCommand}" />
+          <Button Grid.Column="2" Content="Stop" MinHeight="40" VerticalContentAlignment="Center" Margin="8,0,0,0" Command="{Binding StopCommand}" />
+        </Grid>
+        <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,8,0,0">
+          <TextBlock Classes="muted" FontSize="12" Text="{Binding Status}" />
+          <SelectableTextBlock Grid.Column="1" Classes="muted mono" Margin="16,0" Text="{Binding ThreadId}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Grid.Column="2" Classes="muted" FontSize="12" Text="{Binding Usage}" />
+        </Grid>
+      </StackPanel>
+
+      <ScrollViewer Name="TimelineScroller">
+        <ItemsControl Margin="24,0" ItemsSource="{Binding Timeline}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Spacing="10" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.DataTemplates>
+
+            <DataTemplate x:DataType="vm:UserMessageItem">
+              <Border Background="{StaticResource AccentBrush}" CornerRadius="14,14,2,14" Padding="14,9"
+                      HorizontalAlignment="Right" MaxWidth="560">
+                <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" Foreground="White" />
+              </Border>
+            </DataTemplate>
+
+            <DataTemplate x:DataType="vm:AssistantMessageItem">
+              <Border Classes="card" HorizontalAlignment="Left" MaxWidth="680">
+                <SelectableTextBlock views:Markdown.Text="{Binding Text}" TextWrapping="Wrap" LineHeight="21" />
+              </Border>
+            </DataTemplate>
+
+            <DataTemplate x:DataType="vm:ReasoningItem">
+              <Expander Header="{Binding Header}" IsExpanded="{Binding IsExpanded}" HorizontalAlignment="Stretch">
+                <SelectableTextBlock Classes="muted" FontStyle="Italic" Text="{Binding Text}" TextWrapping="Wrap" />
+              </Expander>
+            </DataTemplate>
+
+            <DataTemplate x:DataType="vm:ToolCallItem">
+              <Expander Classes="tool" IsExpanded="{Binding IsExpanded}" HorizontalAlignment="Left" Width="440">
+                <Expander.Header>
+                  <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                    <Border Width="20" Height="20" CornerRadius="10" Background="{StaticResource PageBrush}">
+                      <TextBlock Text="{Binding Icon}" Foreground="{StaticResource GoodBrush}" FontSize="12"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" Text="{Binding Title}" />
+                    <TextBlock Grid.Column="2" Classes="muted mono" Margin="10,0" VerticalAlignment="Center" Text="{Binding Name}"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="3" Classes="muted" FontSize="12" VerticalAlignment="Center" Text="{Binding Status}" />
+                  </Grid>
+                </Expander.Header>
+                <ScrollViewer MaxHeight="280">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="muted" FontSize="11" Text="ARGUMENTS" />
+                    <SelectableTextBlock Classes="muted mono" Text="{Binding Arguments}" TextWrapping="Wrap" />
+                    <TextBlock Classes="muted" FontSize="11" Margin="0,8,0,0" Text="RESULT" IsVisible="{Binding HasResult}" />
+                    <SelectableTextBlock Classes="mono" Text="{Binding Result}" IsVisible="{Binding HasResult}"
+                                         Foreground="{StaticResource GoodBrush}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </ScrollViewer>
+              </Expander>
+            </DataTemplate>
+
+            <DataTemplate x:DataType="vm:NoticeItem">
+              <Grid ColumnDefinitions="26,*">
+                <TextBlock Text="{Binding Icon}" />
+                <Panel Grid.Column="1">
+                  <TextBlock Classes="muted" Text="{Binding Text}" TextWrapping="Wrap" IsVisible="{Binding !IsError}" />
+                  <SelectableTextBlock Foreground="{StaticResource BadBrush}" Text="{Binding Text}" TextWrapping="Wrap" IsVisible="{Binding IsError}" />
+                </Panel>
+              </Grid>
+            </DataTemplate>
+
+            <DataTemplate x:DataType="vm:SurfaceItem">
+              <Border Classes="card" HorizontalAlignment="Left">
+                <a2ui:A2UISurfaceView Surface="{Binding Surface}" ActionCommand="{Binding ActCommand}"
+                                      Catalog="{x:Static views:ConciergeCatalog.Instance}"
+                                      IsEnabled="{Binding !$parent[ItemsControl].((vm:ScenarioViewModel)DataContext).IsRunning}" />
+              </Border>
+            </DataTemplate>
+
+            <DataTemplate x:DataType="vm:ApprovalItem">
+              <Border Classes="card" BorderBrush="{StaticResource WarnBrush}" HorizontalAlignment="Left" MinWidth="380">
+                <StackPanel Spacing="10">
+                  <TextBlock FontWeight="SemiBold" Text="{Binding ToolName, StringFormat='🔐 Allow the agent to run {0}?'}" />
+                  <SelectableTextBlock Classes="mono" Text="{Binding Arguments}" TextWrapping="Wrap" />
+                  <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsOpen}">
+                    <Button Classes="accent" Content="Approve" Command="{Binding ApproveCommand}" />
+                    <Button Content="Reject" Command="{Binding RejectCommand}" />
+                  </StackPanel>
+                  <TextBlock Text="{Binding Outcome}" IsVisible="{Binding !IsOpen}" />
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+
+          </ItemsControl.DataTemplates>
+        </ItemsControl>
+      </ScrollViewer>
+    </DockPanel>
+
+    <GridSplitter Grid.Column="1" Background="{StaticResource LineBrush}" />
+
+    <!-- Itinerary and protocol inspector -->
+    <Border Grid.Column="2" Background="{StaticResource PanelBrush}">
+      <TabControl Margin="8">
+        <TabItem Header="Itinerary" FontSize="15">
+          <views:SurfaceView DataContext="{Binding Surface}" />
+        </TabItem>
+
+        <TabItem Header="Wire" FontSize="15">
+          <Grid RowDefinitions="*,4,*">
+            <ListBox Background="Transparent" ItemsSource="{Binding Wire}" SelectedItem="{Binding SelectedWireEntry}">
+              <ListBox.Styles>
+                <Style Selector="ListBoxItem">
+                  <Setter Property="Padding" Value="6,2" />
+                  <Setter Property="MinHeight" Value="0" />
+                </Style>
+              </ListBox.Styles>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:WireEntry">
+                  <Grid ColumnDefinitions="18,Auto,*">
+                    <TextBlock Classes="mono" Text="{Binding Direction}" Foreground="{StaticResource AccentBrush}" />
+                    <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Type}" />
+                    <TextBlock Grid.Column="2" Classes="muted mono" Margin="10,0,0,0" Text="{Binding Summary}" TextTrimming="CharacterEllipsis" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <GridSplitter Grid.Row="1" Background="{StaticResource LineBrush}" />
+            <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Auto">
+              <SelectableTextBlock Classes="mono" Margin="8"
+                                   Text="{Binding SelectedWireEntry?.Detail, TargetNullValue='Select a line to see its JSON.'}" />
+            </ScrollViewer>
+          </Grid>
+        </TabItem>
+
+        <TabItem Header="State" FontSize="15">
+          <ScrollViewer HorizontalScrollBarVisibility="Auto">
+            <SelectableTextBlock Classes="mono" Margin="8" Text="{Binding StateText}" />
+          </ScrollViewer>
+        </TabItem>
+      </TabControl>
+    </Border>
+  </Grid>
+</UserControl>

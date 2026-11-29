@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless.XUnit" />
+    <PackageReference Include="Avalonia.Skia" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!-- The tests drive the desktop client against the real, shared agent server. -->
+  <ItemGroup>
+    <ProjectReference Include="..\AGUIShowcase.AgentServer\AGUIShowcase.AgentServer.csproj" />
+    <ProjectReference Include="..\AGUIShowcase.Desktop\AGUIShowcase.Desktop.csproj" />
+  </ItemGroup>
+
+</Project>

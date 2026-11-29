@@ -23,4 +23,10 @@ builder.AddProject<Projects.AGUIShowcase_Web>("web")
     .WithReference(agent)
     .WaitFor(agent);
 
+// The Avalonia desktop client talks to the same agent resource. Closing its window stops the
+// resource; start it again from the dashboard.
+builder.AddProject<Projects.AGUIShowcase_Desktop>("desktop")
+    .WithReference(agent)
+    .WaitFor(agent);
+
 builder.Build().Run();

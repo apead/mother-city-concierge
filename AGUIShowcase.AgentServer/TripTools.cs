@@ -21,7 +21,7 @@ internal static class TripTools
     public const string SearchHotels = "search_hotels";
     public const string SelectHotel = "select_hotel";
 
-    // Frontend tools: declared by the Blazor client on each run and executed there.
+    // Frontend tools: declared by the web client on each run and executed there.
     public const string ChangeTheme = "change_theme";
     public const string HighlightDay = "highlight_day";
 

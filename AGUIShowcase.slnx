@@ -4,4 +4,7 @@
   <Project Path="AGUIShowcase.AgentServer/AGUIShowcase.AgentServer.csproj" />
   <Project Path="AGUIShowcase.Web/AGUIShowcase.Web.csproj" />
   <Project Path="AGUI.A2UI.Blazor/AGUI.A2UI.Blazor.csproj" />
+  <Project Path="AGUIShowcase.Desktop/AGUIShowcase.Desktop.csproj" />
+  <Project Path="AGUI.A2UI.Avalonia/AGUI.A2UI.Avalonia.csproj" />
+  <Project Path="AGUIShowcase.Desktop.Tests/AGUIShowcase.Desktop.Tests.csproj" />
 </Solution>

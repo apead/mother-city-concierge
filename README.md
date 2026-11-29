@@ -1,27 +1,28 @@
-# Mother City Concierge: AG-UI for .NET, end to end (Blazor + Aspire)
+# Mother City Concierge: AG-UI for .NET, end to end (Blazor + Avalonia + Aspire)
 
 > [!NOTE]
 > **Demo for .NET Conf 2026 Cape Town.** This is a conference demo, not production code. It uses
 > prerelease packages, and its prices, ratings and bookings are illustrative.
 
-A travel-planning agent with a **Blazor** front end, an **ASP.NET Core** agent back end and the
-**AG-UI .NET SDK** in between, all orchestrated by **Aspire**. Both sides are plain
-`Microsoft.Extensions.AI`:
+A travel-planning agent with two front ends, **Blazor** on the web and **Avalonia** on the desktop,
+sharing one **ASP.NET Core** agent back end, with the **AG-UI .NET SDK** in between and everything
+orchestrated by **Aspire**. All sides are plain `Microsoft.Extensions.AI`:
 
 - **Server:** any `IChatClient` → `RunAgentInput.ToChatRequestContext()` → `AsAGUIEventStreamAsync()` → SSE or protobuf.
 - **Client:** `AGUIChatClient` *is* an `IChatClient`, wrapped by the experimental Blazor AI
   `UIAgent`, `AgentBoundary`, `MessageList` and custom `BlockRenderer` components.
+  The desktop app uses the same `AGUIChatClient` with Avalonia view models.
 
 It runs **offline by default**. A scripted model (`ScriptedTripChatClient`) streams reasoning, text
 and real tool calls, so there's no API key or network to fail on stage. Plug in a real model whenever you like.
 
 ```
-┌──────────── Aspire AppHost ─────────────┐
-│  web (Blazor Server)        agent (ASP.NET Core)               │
-│  AGUIChatClient  ── POST /agent ──▶  IChatClient pipeline       │
-│  (IChatClient)   ◀── AG-UI events ──  + backend tools           │
-│                   SSE or protobuf    + AGUIStreamOptions mapping│
-└────────────── OpenTelemetry → Aspire dashboard ─────────────────┘
+┌──────────────────────────── Aspire AppHost ─────────────────────────────┐
+│  web (Blazor Server) ──┐                                                │
+│                        ├── POST /agent ──▶  agent (ASP.NET Core)        │
+│  desktop (Avalonia) ───┘ ◀─ AG-UI events ─  IChatClient + backend tools │
+│                          SSE (web: or protobuf)   + AGUIStreamOptions   │
+└──────────────────── OpenTelemetry → Aspire dashboard ───────────────────┘
 ```
 
 ## Run it
@@ -32,7 +33,30 @@ Requires a .NET 11 (or newer) SDK. Run from this folder:
 dotnet run --project AGUIShowcase.AppHost
 ```
 
-The Aspire dashboard opens. Click the **web** endpoint to open the app.
+The Aspire dashboard opens and the **desktop** app starts in its own window. Click the **web**
+endpoint to open the web app. Closing the desktop window stops that resource; start it again from the
+dashboard.
+
+To run the desktop app without Aspire, start the agent and then the app, each in its own terminal:
+
+```powershell
+dotnet run --project AGUIShowcase.AgentServer
+```
+
+```powershell
+dotnet run --project AGUIShowcase.Desktop
+```
+
+It connects to `http://localhost:5240`. Pass another address as the first argument or set `AGUI_SERVER`.
+
+### Test
+
+```powershell
+dotnet test AGUIShowcase.slnx
+```
+
+The tests drive the desktop app headlessly against the real agent server with the offline model.
+Set `SHOWCASE_SHOTS` to a folder to keep screenshots.
 
 The Blazor AI components are a prerelease package. The custom A2UI renderer remains responsible
 for interactive hotel cards; it is hosted inside a Blazor AI content block.
@@ -83,6 +107,16 @@ The right-hand **AG-UI events** panel shows every protocol event as it arrives
 (from `ChatResponseUpdate.RawRepresentation`). Click an event to see its JSON. The **State** tab shows
 the live shared state.
 
+## The desktop client
+
+[`AGUIShowcase.Desktop`](AGUIShowcase.Desktop) is a second AG-UI client for the same `/agent` endpoint.
+It supports streamed reasoning and replies, rolled-up tool calls, the shared itinerary (including your
+edits), A2UI hotel cards, booking approval, and a **Wire** tab with every protocol event.
+
+It declares no frontend tools, so the theme and day-highlight steps of the demo script work only in the
+web app. It speaks SSE only, and has no photo input or weather card. Each app keeps its own
+conversation and itinerary; they share the agent, not the session.
+
 ## Where to look in the code
 
 | Feature | File |
@@ -94,6 +128,9 @@ the live shared state.
 | UI | [AGUIShowcase.Web/Components](AGUIShowcase.Web/Components) |
 | Telemetry: AG-UI and MEAI activity sources | [AGUIShowcase.ServiceDefaults/Extensions.cs](AGUIShowcase.ServiceDefaults/Extensions.cs) |
 | Offline demo model | [AGUIShowcase.AgentServer/ScriptedTripChatClient.cs](AGUIShowcase.AgentServer/ScriptedTripChatClient.cs) |
+| Desktop client adapter | [AGUIShowcase.Desktop/Services/AgentSession.cs](AGUIShowcase.Desktop/Services/AgentSession.cs) |
+| Desktop service discovery and telemetry | [AGUIShowcase.Desktop/DesktopHost.cs](AGUIShowcase.Desktop/DesktopHost.cs) |
+| **A2UI renderer for Avalonia** (reusable library: Text, Row, Column, Card, Button, Divider) | [AGUI.A2UI.Avalonia](AGUI.A2UI.Avalonia) |
 | **A2UI renderer for Blazor** (reusable library) | [AGUI.A2UI.Blazor](AGUI.A2UI.Blazor) |
 | The hotel picker, authored as an A2UI surface | [AGUIShowcase.AgentServer/HotelSurface.cs](AGUIShowcase.AgentServer/HotelSurface.cs) |
 | Mother City Concierge's A2UI catalog (basic components + `StarRating`) | [AGUIShowcase.Web/Components/A2UI](AGUIShowcase.Web/Components/A2UI) |

@@ -15,7 +15,7 @@ namespace AGUIShowcase.AgentServer;
 internal static class TripAgentEndpoint
 {
     private const string SystemPrompt = """
-        You are Mother City Concierge, an upbeat Cape Town travel-planning agent embedded in a web app.
+        You are Mother City Concierge, an upbeat Cape Town travel-planning agent embedded in a travel-planning app.
 
         Tools you can use:
         - get_weather: current weather for a city. Use it whenever weather is mentioned.
