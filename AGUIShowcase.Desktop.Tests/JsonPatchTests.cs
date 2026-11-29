@@ -25,7 +25,20 @@ public class JsonPatchTests
         Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""{"a":[2,3],"b":{"c/d":2},"f":2}"""), result));
     }
 
+    [Fact]
+    public void The_empty_path_addresses_the_whole_document()
+    {
+        var document = JsonNode.Parse("""{"a":1}""");
+
+        Assert.Null(JsonPatch.Apply(document, Element("""[{"op":"remove","path":""}]""")));
+
+        var moved = JsonPatch.Apply(document, Element("""[{"op":"move","from":"","path":""}]"""));
+        Assert.True(JsonNode.DeepEquals(document, moved));
+    }
+
     [Theory]
+    [InlineData("""[{"op":"move","from":"","path":"/b"}]""")]
+    [InlineData("""[{"op":"move","from":"/missing","path":"/missing"}]""")]
     [InlineData("""[{"op":"replace","path":"/missing","value":1}]""")]
     [InlineData("""[{"op":"add","path":"/a/5","value":1}]""")]
     [InlineData("""[{"op":"add","path":"/a/-","value":9},{"op":"test","path":"/a/0","value":0}]""")]

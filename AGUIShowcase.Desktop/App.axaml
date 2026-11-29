@@ -8,6 +8,8 @@
     <SolidColorBrush x:Key="CardBrush">#1F2330</SolidColorBrush>
     <SolidColorBrush x:Key="LineBrush">#2C3142</SolidColorBrush>
     <SolidColorBrush x:Key="AccentBrush">#7C6CF6</SolidColorBrush>
+    <!-- The accent, deepened so white text on it meets WCAG AA contrast. -->
+    <SolidColorBrush x:Key="UserBubbleBrush">#6554D9</SolidColorBrush>
     <SolidColorBrush x:Key="MutedBrush">#9AA3B8</SolidColorBrush>
     <SolidColorBrush x:Key="GoodBrush">#3FCF8E</SolidColorBrush>
     <SolidColorBrush x:Key="BadBrush">#F2707A</SolidColorBrush>
@@ -43,6 +45,12 @@
     <Style Selector=":is(TextBlock).mono">
       <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
       <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="TextBlock.tool-icon">
+      <Setter Property="Foreground" Value="{StaticResource GoodBrush}" />
+    </Style>
+    <Style Selector="TextBlock.tool-icon.abandoned">
+      <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
     </Style>
     <Style Selector="Expander">
       <Setter Property="CornerRadius" Value="10" />

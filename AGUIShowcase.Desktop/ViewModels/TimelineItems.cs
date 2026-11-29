@@ -64,7 +64,22 @@ public sealed partial class ToolCallItem(string name) : TimelineItem
     [ObservableProperty]
     public partial bool IsExpanded { get; set; }
 
-    public string Icon => IsCompleted ? "✓" : "…";
+    /// <summary>The turn ended before a result arrived.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Icon))]
+    public partial bool IsAbandoned { get; private set; }
+
+    public string Icon => IsCompleted ? "✓" : IsAbandoned ? "✕" : "…";
+
+    /// <summary>Settles a call that will never get its result.</summary>
+    public void Abandon(string status)
+    {
+        if (!IsCompleted)
+        {
+            Status = status;
+            IsAbandoned = true;
+        }
+    }
 
     public bool HasResult => Result is not null;
 }

@@ -159,8 +159,17 @@ public class ScenarioTests
         await run;
         Assert.Equal("Stopped", page.Status);
 
+        // The booking card says it was stopped, and does not claim to have completed.
+        var call = page.Timeline.OfType<ToolCallItem>().Last();
+        Assert.Equal("book_trip", call.Name);
+        Assert.Equal("stopped", call.Status);
+        Assert.True(call.IsAbandoned);
+        Assert.False(call.IsCompleted);
+        Assert.All(page.Timeline.OfType<ToolCallItem>().SkipLast(1), c => Assert.True(c.IsCompleted));
+
         await page.SubmitAsync("hello");
         AssertClean(page);
+        Assert.Equal("stopped", call.Status);
     }
 
     [AvaloniaFact]
@@ -199,5 +208,19 @@ public class ScenarioTests
 
         Assert.Equal("Failed", page.Status);
         Assert.Contains(page.Timeline.OfType<NoticeItem>(), n => n.Text.Contains("Cannot reach"));
+    }
+
+    [AvaloniaFact]
+    public async Task Editing_the_server_address_during_a_failing_run_is_harmless()
+    {
+        await using var harness = Start();
+        harness.Main.ServerUrl = "http://127.0.0.1:1";
+        var page = harness.Page;
+        harness.BeforePost = () => harness.Main.ServerUrl = "htt";
+
+        await page.SubmitAsync("hello");
+
+        Assert.Equal("Failed", page.Status);
+        Assert.Contains(page.Timeline.OfType<NoticeItem>(), n => n.Text.Contains("http://127.0.0.1:1/"));
     }
 }

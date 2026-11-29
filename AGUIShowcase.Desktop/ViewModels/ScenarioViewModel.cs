@@ -154,6 +154,7 @@ public sealed partial class ScenarioViewModel : ObservableObject, IRunObserver
         var message = new ChatMessage(ChatRole.User, text);
         var checkpoint = _session.History.Count;
         var completed = false;
+        Uri? server = null;
 
         try
         {
@@ -164,13 +165,14 @@ public sealed partial class ScenarioViewModel : ObservableObject, IRunObserver
                 _state = JsonNode.Parse(state.GetRawText());
                 ShowState();
 
-                var server = _server();
+                server = _server();
                 var token = run.Token;
 
                 // Stream off the UI thread; observer callbacks are posted back in order.
+                var address = server;
                 var forwarded = forwardedProps;
                 var requests = await Task.Run(
-                    () => _session.RunAsync(server, message, state, forwarded, this, token), token);
+                    () => _session.RunAsync(address, message, state, forwarded, this, token), token);
                 await FlushAsync();
                 // Stop may have been clicked meanwhile, with no approval on screen yet to abandon.
                 token.ThrowIfCancellationRequested();
@@ -213,7 +215,7 @@ public sealed partial class ScenarioViewModel : ObservableObject, IRunObserver
             {
                 Status = "Failed";
                 var hint = ex is HttpRequestException { StatusCode: null }
-                    ? $"Cannot reach the agent server at {_server()}. Is the agent server running?"
+                    ? $"Cannot reach the agent server at {server}. Is the agent server running?"
                     : ex.Message;
                 Timeline.Add(new NoticeItem("⚠", hint, isError: true));
             });
@@ -224,11 +226,27 @@ public sealed partial class ScenarioViewModel : ObservableObject, IRunObserver
             if (!completed)
             {
                 _session.Truncate(checkpoint);
+                Post(AbandonUnfinished);
             }
 
             await FlushAsync();
             _run = null;
             IsRunning = false;
+        }
+    }
+
+    /// <summary>Nothing more is coming for the cards still waiting on this turn.</summary>
+    private void AbandonUnfinished()
+    {
+        var status = Status == "Stopped" ? "stopped" : "failed";
+        foreach (var call in _toolCalls.Values)
+        {
+            call.Abandon(status);
+        }
+
+        foreach (var thought in _reasoning.Values)
+        {
+            thought.Header = "Thought process";
         }
     }
 
@@ -421,7 +439,11 @@ public sealed partial class ScenarioViewModel : ObservableObject, IRunObserver
     private void PublishState()
     {
         ShowState();
-        if (_state is not null)
+        if (_state is null)
+        {
+            Surface.Reset();
+        }
+        else
         {
             Surface.ApplyState(JsonSerializer.SerializeToElement(_state));
         }

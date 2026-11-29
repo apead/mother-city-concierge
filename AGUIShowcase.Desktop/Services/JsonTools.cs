@@ -26,7 +26,15 @@ public static class JsonPatch
                     root = Add(root, path, Value(operation));
                     break;
                 case "remove":
-                    Remove(root, path);
+                    if (path.Length == 0)
+                    {
+                        root = null;
+                    }
+                    else
+                    {
+                        Remove(root, path);
+                    }
+
                     break;
                 case "replace":
                     if (path.Length > 0)
@@ -39,8 +47,13 @@ public static class JsonPatch
                 case "move":
                     var from = Text(operation, "from");
                     var moved = Get(root, from)?.DeepClone();
-                    Remove(root, from);
-                    root = Add(root, path, moved);
+                    // Moving a value onto itself changes nothing, the root included.
+                    if (from != path)
+                    {
+                        Remove(root, from);
+                        root = Add(root, path, moved);
+                    }
+
                     break;
                 case "copy":
                     root = Add(root, path, Get(root, Text(operation, "from"))?.DeepClone());

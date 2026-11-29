@@ -3,6 +3,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using Avalonia.Logging;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -36,6 +37,11 @@ public class WindowTests
             var page = harness.Page;
             await page.SubmitAsync("Plan a 3-day trip to Cape Town for 2");
             await Capture(window, shots, "plan");
+
+            // The user's own messages stay readable: WCAG AA asks 4.5:1 for normal text.
+            var bubble = window.GetVisualDescendants().OfType<Border>().First(b => b.Classes.Contains("user-bubble"));
+            var background = Assert.IsAssignableFrom<ISolidColorBrush>(bubble.Background).Color;
+            Assert.True(1.05 / (Luminance(background) + 0.05) >= 4.5);
 
             // A tool call is rolled up until clicked open.
             var rollUp = window.GetVisualDescendants().OfType<Expander>().Single(e => e.Classes.Contains("tool"));
@@ -86,6 +92,14 @@ public class WindowTests
         }
 
         Assert.True(log.Messages.Count == 0, string.Join(Environment.NewLine, log.Messages.Distinct()));
+    }
+
+    private static double Luminance(Color color)
+    {
+        static double Channel(byte value) =>
+            value / 255.0 <= 0.04045 ? value / 255.0 / 12.92 : Math.Pow((value / 255.0 + 0.055) / 1.055, 2.4);
+
+        return 0.2126 * Channel(color.R) + 0.7152 * Channel(color.G) + 0.0722 * Channel(color.B);
     }
 
     private static async Task Capture(Window window, string? folder, string name)
