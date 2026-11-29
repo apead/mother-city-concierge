@@ -1,0 +1,82 @@
+/* AGUI.A2UI.Blazor default styles. Every colour comes from a --a2ui-* variable that falls back to
+   the host app's tokens, so surfaces pick up the app's theme (and dark mode) automatically. */
+
+.a2ui-surface {
+    --a2ui-accent: var(--accent, #512bd4);
+    --a2ui-surface: var(--surface, #fff);
+    --a2ui-surface-2: var(--surface-2, #f3f4f8);
+    --a2ui-border: var(--border, #e3e5ee);
+    --a2ui-text: var(--text, #151826);
+    --a2ui-muted: var(--muted, #6b7083);
+    --a2ui-radius: 14px;
+    color: var(--a2ui-text);
+    font: inherit;
+}
+
+.a2ui-flex { display: flex; min-width: 0; }
+.a2ui-flex.a2ui-row > * { flex: 1 1 200px; min-width: 0; }
+
+.a2ui-text { margin: 0; line-height: 1.45; }
+.a2ui-h1 { font-size: 1.8em; font-weight: 700; letter-spacing: -.02em; }
+.a2ui-h2 { font-size: 1.5em; font-weight: 700; letter-spacing: -.02em; }
+.a2ui-h3 { font-size: 1.2em; font-weight: 700; }
+.a2ui-h4 { font-size: 1.05em; font-weight: 600; }
+.a2ui-h5 { font-size: .95em; font-weight: 600; }
+.a2ui-caption { font-size: .82em; color: var(--a2ui-muted); }
+
+.a2ui-card {
+    background: var(--a2ui-surface);
+    border: 1px solid var(--a2ui-border);
+    border-radius: var(--a2ui-radius);
+    padding: 14px;
+}
+
+.a2ui-image { display: block; max-width: 100%; border-radius: 10px; }
+.a2ui-image-icon { width: 24px; height: 24px; }
+.a2ui-image-avatar { width: 48px; height: 48px; border-radius: 50%; }
+.a2ui-image-smallFeature { width: 100%; height: 100px; }
+.a2ui-image-mediumFeature { width: 100%; height: 160px; }
+.a2ui-image-largeFeature, .a2ui-image-header { width: 100%; height: 220px; }
+
+.a2ui-icon { display: inline-block; min-width: 1em; text-align: center; }
+
+.a2ui-button {
+    font: inherit;
+    cursor: pointer;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--a2ui-border);
+    background: var(--a2ui-surface);
+    color: var(--a2ui-text);
+}
+.a2ui-button:hover:not(:disabled) { border-color: var(--a2ui-accent); }
+.a2ui-button:disabled { opacity: .5; cursor: default; }
+.a2ui-button-primary { background: var(--a2ui-accent); border-color: var(--a2ui-accent); color: #fff; font-weight: 600; }
+.a2ui-button-primary .a2ui-text { color: inherit; }
+.a2ui-button-borderless { border-color: transparent; background: transparent; color: var(--a2ui-accent); }
+
+.a2ui-divider { border: 0; border-top: 1px solid var(--a2ui-border); margin: 4px 0; width: 100%; }
+
+.a2ui-field { display: flex; flex-direction: column; gap: 4px; }
+.a2ui-field-label { font-size: .85em; color: var(--a2ui-muted); }
+.a2ui-input {
+    font: inherit;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--a2ui-border);
+    background: var(--a2ui-surface-2);
+    color: var(--a2ui-text);
+}
+.a2ui-input:focus { outline: none; border-color: var(--a2ui-accent); }
+
+.a2ui-checkbox { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.a2ui-checkbox input { accent-color: var(--a2ui-accent); width: 16px; height: 16px; }
+
+.a2ui-unknown {
+    font-size: .8em;
+    color: var(--a2ui-muted);
+    border: 1px dashed var(--a2ui-border);
+    border-radius: 8px;
+    padding: 6px 8px;
+}
+.a2ui-pending { color: var(--a2ui-muted); font-size: .9em; }

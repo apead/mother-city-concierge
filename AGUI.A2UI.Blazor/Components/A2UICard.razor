@@ -1,0 +1,19 @@
+@* Card: a single "child" (or "children" for lenient input). *@
+
+<div class="a2ui-card">
+    @if (Node.ChildId() is { } child)
+    {
+        <A2UINode Id="@child" DataScope="@Node.DataScope" />
+    }
+    else
+    {
+        @foreach (var c in Node.Children())
+        {
+            <A2UINode @key="c" Id="@c.Id" DataScope="@c.DataScope" />
+        }
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public A2UINodeContext Node { get; set; } = default!;
+}

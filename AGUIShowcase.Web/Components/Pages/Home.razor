@@ -1,0 +1,295 @@
+@page "/"
+@implements IDisposable
+@inject TripAgentSession Session
+@inject IJSRuntime JS
+@inject ILogger<Home> Logger
+@using AGUIShowcase.Web.Components.A2UI
+@using Markdig
+
+<PageTitle>Mother City Concierge · AG-UI for .NET</PageTitle>
+
+<div class="app" data-theme="@Session.ThemeMode" style="@(Session.Accent is { } a ? $"--accent:{a}" : null)">
+    <header class="topbar">
+        <div class="brand">
+            <span class="logo">🧭</span>
+            <div>
+                <div class="brand-name">Mother City Concierge</div>
+                <div class="brand-sub">Blazor · AG-UI .NET SDK · Aspire</div>
+            </div>
+        </div>
+
+        <div class="topbar-actions">
+            <div class="segmented" role="group" aria-label="Wire format">
+                <button class="@(Session.UseProtobuf ? "" : "on")" disabled="@Session.IsBusy" @onclick="() => Session.UseProtobuf = false">SSE</button>
+                <button class="@(Session.UseProtobuf ? "on" : "")" disabled="@Session.IsBusy" @onclick="() => Session.UseProtobuf = true">Protobuf</button>
+            </div>
+            @if (Session.LastWire is { } wire)
+            {
+                <span class="wire-badge" title="Negotiated media type and response size of the last run">
+                    @wire.MediaType.ToFriendlyTransport() · @FormatBytes(wire.Bytes)
+                </span>
+            }
+            <button class="ghost" @onclick="() => _showInspector = !_showInspector">
+                @(_showInspector ? "Hide" : "Show") events <span class="count">@Session.Events.Count</span>
+            </button>
+            <button class="ghost" @onclick="Session.Reset" disabled="@Session.IsBusy">New trip</button>
+        </div>
+    </header>
+
+    <main class="layout @(_showInspector ? "with-inspector" : "")">
+        <section class="chat">
+          <AgentBoundary Agent="Session.Agent" @key="Session.Agent">
+            <ConversationBridge Session="Session" />
+            <div class="messages" @ref="_messages">
+                <MessageList>
+                  <EmptyContent>
+                    <div class="empty">
+                        <div class="empty-emoji">✈️</div>
+                        <h1>Where to next?</h1>
+                        <p>A Blazor app talking to an agent over <strong>AG-UI</strong> — every message, tool call, state update and approval below is a protocol event, consumed through a plain <code>IChatClient</code>.</p>
+                    </div>
+                  </EmptyContent>
+                  <ChildContent>
+                    <BlockRenderer TBlock="RichContentBlock" Context="block">
+                        @if (block.Role == ChatRole.User)
+                        {
+                            <div class="msg user"><div class="bubble">@block.RawText</div></div>
+                        }
+                        else
+                        {
+                            <div class="msg assistant"><div class="avatar">🧭</div><div class="bubble markdown">@((MarkupString)Markdown.ToHtml(block.RawText, s_pipeline))</div></div>
+                        }
+                    </BlockRenderer>
+                    <BlockRenderer TBlock="ReasoningBlock" Context="block">
+                        <details class="reasoning" open="@(block.LifecycleState == BlockLifecycleState.Active)">
+                            <summary><span class="spark">✦</span> Thinking <span class="muted">· REASONING_* events</span></summary>
+                            <div class="reasoning-text">@block.Text</div>
+                        </details>
+                    </BlockRenderer>
+                    <BlockRenderer TBlock="PhotoBlock" Context="block">
+                        <div class="msg user"><div class="bubble"><img class="bubble-photo" src="@block.DataUrl" alt="Photo sent to the agent" /></div></div>
+                    </BlockRenderer>
+                    <BlockRenderer TBlock="A2UIActivityBlock" Context="block">
+                        @if (Session.Surfaces.Get(block.SurfaceId) is { } surface)
+                        {
+                            <div class="a2ui-host">
+                                <div class="a2ui-badge">✨ Generative UI · A2UI rendered natively in Blazor</div>
+                                <A2UISurface Surface="surface" Catalog="ConciergeCatalog.Instance" Disabled="Session.IsBusy" OnAction="Session.SendA2UIActionAsync" />
+                            </div>
+                        }
+                    </BlockRenderer>
+                    <BlockRenderer TBlock="FunctionApprovalBlock" Context="block">
+                        <div class="approval">
+                            <div class="approval-head"><span class="approval-icon">✋</span><div>
+                                <div class="approval-title">@(Session.IsApprovalCancelled(block) ? "Booking cancelled" : block.Status == ApprovalStatus.Pending ? "Approve this booking?" : block.Status == ApprovalStatus.Approved ? "Booking approved" : "Booking declined")</div>
+                                <div class="muted small">Human-in-the-loop · RUN_FINISHED outcome = interrupt</div>
+                            </div></div>
+                            @if (block.Arguments is { Count: > 0 })
+                            {
+                                <dl class="approval-args">
+                                    @foreach (var arg in block.Arguments)
+                                    {
+                                        <dt>@arg.Key</dt><dd>@arg.Value</dd>
+                                    }
+                                </dl>
+                            }
+                            @if (block.Status == ApprovalStatus.Pending && !Session.IsApprovalCancelled(block))
+                            {
+                                <div class="approval-actions">
+                                    <button class="primary" @onclick="block.Approve">Approve &amp; book</button>
+                                    <button class="ghost" @onclick="() => block.Reject()">Reject</button>
+                                </div>
+                            }
+                        </div>
+                    </BlockRenderer>
+                    <BlockRenderer TBlock="FunctionInvocationContentBlock" Context="block">
+                        @if (block.ToolName == "get_weather" && WeatherResult(block.Result?.Result) is { ValueKind: JsonValueKind.Object } weather)
+                        {
+                            <WeatherCard Weather="weather" />
+                        }
+                        else
+                        {
+                            <div class="tool">
+                                <span class="tool-kind">tool</span> <code>@block.ToolName</code>
+                                <span class="tool-status">@(block.HasResult ? "✓" : "…")</span>
+                            </div>
+                        }
+                    </BlockRenderer>
+                  </ChildContent>
+                  <Footer Context="chat">
+                    @if (chat.Status == ConversationStatus.Streaming)
+                    {
+                        <div class="typing"><span></span><span></span><span></span></div>
+                    }
+                    else if (chat.Status == ConversationStatus.Error)
+                    {
+                        <div class="msg error" role="alert">⚠️ @chat.Error?.Message <button class="ghost" @onclick="() => chat.RetryAsync()">Retry</button></div>
+                    }
+                  </Footer>
+                </MessageList>
+            </div>
+
+            <div class="suggestions">
+                @foreach (var s in Suggestions)
+                {
+                    <button class="chip" disabled="@Session.IsBusy" @onclick="() => SendAsync(s)">@s</button>
+                }
+            </div>
+
+            @if (_attachment is { } attached)
+            {
+                <div class="attachment">
+                    <img src="@attached.DataUrl" alt="Attached photo" />
+                    <span>@attached.Name · @FormatBytes(attached.Bytes.Length)</span>
+                    <button type="button" class="ghost" title="Remove photo" @onclick="() => _attachment = null">✕</button>
+                </div>
+            }
+            @if (_attachError is { } attachError)
+            {
+                <div class="attachment-error">@attachError</div>
+            }
+
+            <form class="composer" @onsubmit="() => SendAsync(_draft)">
+                <label class="attach" title="Attach a photo — the agent will plan a trip that matches it">
+                    📷
+                    <InputFile accept="image/*" OnChange="OnPhotoSelected" disabled="@Session.IsBusy" />
+                </label>
+                <input @bind="_draft" @bind:event="oninput" placeholder="Ask the concierge to plan, check weather, book, or restyle the app…" disabled="@Session.IsBusy" autocomplete="off" />
+                @if (Session.IsBusy)
+                {
+                    <button type="button" class="stop" @onclick="Session.Cancel">Stop</button>
+                }
+                else
+                {
+                    @* Never disabled: a disabled default button blocks Enter-to-submit before the
+                       oninput round trip lands (fast typing, paste + Enter). SendAsync ignores blanks. *@
+                    <button type="submit">Send</button>
+                }
+            </form>
+          </AgentBoundary>
+        </section>
+
+        <ItineraryPanel Session="Session" />
+
+        @if (_showInspector)
+        {
+            <EventInspector Session="Session" />
+        }
+    </main>
+</div>
+
+@code {
+    private static readonly MarkdownPipeline s_pipeline = new MarkdownPipelineBuilder().UseAdvancedExtensions().DisableHtml().Build();
+    private static readonly string[] Suggestions =
+    [
+        "What's the weather in Cape Town?",
+        "Plan a 3-day trip to Cape Town for 2",
+        "Find me a hotel in Cape Town",
+        "Book it",
+        "Switch to dark mode with a purple accent",
+    ];
+
+    private ElementReference _messages;
+    private string _draft = "";
+    private Attachment? _attachment;
+    private string? _attachError;
+    private bool _showInspector = true;
+    private int? _lastHighlighted;
+    private int _lastCount;
+
+    protected override void OnInitialized() => Session.Changed += OnSessionChanged;
+
+    private void OnSessionChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private async Task SendAsync(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text) && _attachment is null)
+        {
+            return;
+        }
+
+        var photo = _attachment;
+        _draft = "";
+        _attachment = null;
+        await Session.SendAsync(
+            string.IsNullOrWhiteSpace(text) ? "Plan me a trip somewhere like this." : text,
+            photo is null ? null : new(photo.Bytes, photo.MediaType));
+    }
+
+    // Multimodal input: the photo is resized in the browser (max 1024px JPEG) before it is uploaded,
+    // then sent to the agent as a DataContent — AGUIChatClient puts it on the wire as AG-UI image content.
+    private async Task OnPhotoSelected(InputFileChangeEventArgs e)
+    {
+        _attachError = null;
+        try
+        {
+            var resized = await e.File.RequestImageFileAsync("image/jpeg", 1024, 1024);
+            using var stream = resized.OpenReadStream(maxAllowedSize: 4 * 1024 * 1024);
+            using var buffer = new MemoryStream();
+            await stream.CopyToAsync(buffer);
+            var bytes = buffer.ToArray();
+            _attachment = new Attachment(e.File.Name, "image/jpeg", bytes, $"data:image/jpeg;base64,{Convert.ToBase64String(bytes)}");
+        }
+        catch (Exception ex)
+        {
+            _attachError = $"Couldn't read that photo: {ex.Message}";
+        }
+    }
+
+    private sealed record Attachment(string Name, string MediaType, byte[] Bytes, string DataUrl);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        try
+        {
+            var size = (Session.Events.LastOrDefault()?.Seq ?? 0)
+                + Session.Surfaces.Surfaces.Values.Sum(s => s.Version);
+            if (size != _lastCount)
+            {
+                _lastCount = size;
+                await JS.InvokeVoidAsync("agui.scrollToBottom", _messages);
+            }
+
+            if (Session.HighlightedDay != _lastHighlighted)
+            {
+                _lastHighlighted = Session.HighlightedDay;
+                if (_lastHighlighted is { } day)
+                {
+                    await JS.InvokeVoidAsync("agui.scrollIntoView", $"day-{day}");
+                }
+            }
+        }
+        catch (JSDisconnectedException ex)
+        {
+            Logger.LogDebug(ex, "Unable to update scrolling because the Blazor circuit disconnected.");
+        }
+    }
+
+    private static string FormatBytes(long bytes) => bytes < 1024 ? $"{bytes} B" : $"{bytes / 1024.0:0.0} KB";
+
+    private JsonElement? WeatherResult(object? result)
+    {
+        if (result is JsonElement element)
+        {
+            return element;
+        }
+
+        if (result is string text)
+        {
+            try
+            {
+                using var document = JsonDocument.Parse(text);
+                return document.RootElement.Clone();
+            }
+            catch (JsonException ex)
+            {
+                Logger.LogWarning(ex, "Unable to parse the weather tool result.");
+                return null;
+            }
+        }
+
+        return result is null ? null : JsonSerializer.SerializeToElement(result, AIJsonUtilities.DefaultOptions);
+    }
+
+    public void Dispose() => Session.Changed -= OnSessionChanged;
+}

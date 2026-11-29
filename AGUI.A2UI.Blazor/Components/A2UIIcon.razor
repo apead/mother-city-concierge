@@ -1,0 +1,23 @@
+@* Icon: "name". Mapped to emoji so the renderer needs no icon font; apps can replace this
+   component in the catalog with their own icon set. *@
+
+<span class="a2ui-icon" title="@Name" aria-hidden="true">@Glyph</span>
+
+@code {
+    [Parameter, EditorRequired] public A2UINodeContext Node { get; set; } = default!;
+
+    private static readonly Dictionary<string, string> s_glyphs = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["star"] = "★", ["starHalf"] = "⯪", ["starOff"] = "☆", ["check"] = "✓", ["close"] = "✕",
+        ["add"] = "+", ["remove"] = "−", ["favorite"] = "♥", ["home"] = "🏠", ["hotel"] = "🏨",
+        ["location"] = "📍", ["locationOn"] = "📍", ["calendarToday"] = "📅", ["event"] = "📅",
+        ["person"] = "👤", ["phone"] = "📞", ["mail"] = "✉️", ["search"] = "🔍", ["settings"] = "⚙️",
+        ["info"] = "ℹ️", ["warning"] = "⚠️", ["error"] = "⛔", ["help"] = "❓", ["share"] = "↗",
+        ["shoppingCart"] = "🛒", ["payment"] = "💳", ["flight"] = "✈️", ["restaurant"] = "🍽️",
+        ["wifi"] = "📶", ["pool"] = "🏊", ["spa"] = "💆", ["beach"] = "🏖️", ["sun"] = "☀️",
+    };
+
+    private string Name => Node.String("name") ?? "";
+
+    private string Glyph => s_glyphs.TryGetValue(Name, out var g) ? g : "•";
+}

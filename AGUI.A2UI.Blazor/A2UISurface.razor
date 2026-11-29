@@ -1,0 +1,42 @@
+@* Renders one A2UI surface, starting from the component with id "root". *@
+
+@if (Surface is { IsDeleted: false } surface)
+{
+    <div class="a2ui-surface" data-surface-id="@surface.SurfaceId">
+        <CascadingValue Value="_scope" IsFixed="false">
+            @if (surface.GetComponent("root") is not null)
+            {
+                <A2UINode Id="root" DataScope="" />
+            }
+            else
+            {
+                <div class="a2ui-pending">Building…</div>
+            }
+        </CascadingValue>
+    </div>
+}
+
+@code {
+    /// <summary>The surface to render.</summary>
+    [Parameter, EditorRequired] public A2UISurfaceState? Surface { get; set; }
+
+    /// <summary>The component catalog. Defaults to the basic catalog.</summary>
+    [Parameter] public A2UICatalog? Catalog { get; set; }
+
+    /// <summary>Raised when the user triggers an action (e.g. clicks a Button).</summary>
+    [Parameter] public EventCallback<A2UIUserAction> OnAction { get; set; }
+
+    /// <summary>Disables interaction (e.g. while the agent is busy).</summary>
+    [Parameter] public bool Disabled { get; set; }
+
+    private static readonly A2UICatalog s_basic = A2UICatalog.CreateBasic();
+    private A2UIRenderScope? _scope;
+
+    protected override void OnParametersSet()
+    {
+        if (Surface is not null)
+        {
+            _scope = new A2UIRenderScope(Surface, Catalog ?? s_basic, a => OnAction.InvokeAsync(a), StateHasChanged, Disabled);
+        }
+    }
+}

@@ -1,0 +1,18 @@
+@* Text: "text" (literal or bound), "variant": h1..h5 | caption | body. Rendered as text, never HTML. *@
+
+@switch (Node.String("variant") ?? Node.String("usageHint"))
+{
+    case "h1": <h1 class="a2ui-text a2ui-h1">@Value</h1> break;
+    case "h2": <h2 class="a2ui-text a2ui-h2">@Value</h2> break;
+    case "h3": <h3 class="a2ui-text a2ui-h3">@Value</h3> break;
+    case "h4": <h4 class="a2ui-text a2ui-h4">@Value</h4> break;
+    case "h5": <h5 class="a2ui-text a2ui-h5">@Value</h5> break;
+    case "caption": <span class="a2ui-text a2ui-caption">@Value</span> break;
+    default: <p class="a2ui-text a2ui-body">@Value</p> break;
+}
+
+@code {
+    [Parameter, EditorRequired] public A2UINodeContext Node { get; set; } = default!;
+
+    private string? Value => Node.String("text");
+}

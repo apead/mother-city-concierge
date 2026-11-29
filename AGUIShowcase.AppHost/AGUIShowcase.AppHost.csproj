@@ -1,0 +1,17 @@
+<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UserSecretsId>7f6c2a4e-0b8d-4d7e-9a35-agui-showcase</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AGUIShowcase.AgentServer\AGUIShowcase.AgentServer.csproj" />
+    <ProjectReference Include="..\AGUIShowcase.Web\AGUIShowcase.Web.csproj" />
+  </ItemGroup>
+
+</Project>

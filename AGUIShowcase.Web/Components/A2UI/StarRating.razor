@@ -1,0 +1,16 @@
+@* An app-specific A2UI component: Mother City Concierge registers it in its catalog as "StarRating".
+   It receives the same A2UINodeContext as the built-in components, so binding just works. *@
+
+<span class="star-rating" title="@Value.ToString("0.0")">
+    @for (var i = 1; i <= 5; i++)
+    {
+        <span class="@(i <= Math.Round(Value) ? "on" : "")">★</span>
+    }
+    <span class="star-value">@Value.ToString("0.0")</span>
+</span>
+
+@code {
+    [Parameter, EditorRequired] public A2UINodeContext Node { get; set; } = default!;
+
+    private double Value => Math.Clamp(Node.Number("value") ?? 0, 0, 5);
+}

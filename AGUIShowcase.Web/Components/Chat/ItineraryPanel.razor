@@ -1,0 +1,142 @@
+@using System.Text.Json.Nodes
+
+<aside class="panel itinerary">
+    <div class="panel-head">
+        <div class="panel-title">Itinerary</div>
+    </div>
+
+    @if (Trip.Days.Count == 0)
+    {
+        @* The shared state can hold a hotel before any plan exists (hotel picked first), so show it. *@
+        @if (Trip.Hotel is { Name.Length: > 0 } earlyHotel)
+        {
+            <div class="hotel-pick early">
+                <span class="hotel-pick-icon">🏨</span>
+                <div>
+                    <div class="hotel-pick-name">@earlyHotel.Name</div>
+                    <div class="muted small">@Money.Format(earlyHotel.PricePerNight) / night · demo price · picked from the A2UI cards</div>
+                </div>
+            </div>
+            <div class="panel-empty">
+                <div class="empty-emoji">🗺️</div>
+                <p>Hotel chosen — no days planned yet. Ask for a plan, e.g. <em>“Plan 3 days in @(string.IsNullOrEmpty(earlyHotel.City) ? "Cape Town" : earlyHotel.City)”</em>.</p>
+            </div>
+        }
+        else
+        {
+            <div class="panel-empty">
+                <div class="empty-emoji">🗺️</div>
+                <p>No plan yet. Ask for one and watch the agent write straight into this panel.</p>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="trip-hero">
+            <div class="trip-dest">@Trip.Destination</div>
+            <div class="trip-summary">@Trip.Summary</div>
+            <div class="trip-stats">
+                <div class="stat">
+                    <span class="stat-label">Travellers</span>
+                    <span class="stepper">
+                        <button disabled="@(Session.IsBusy || Trip.Travelers <= 1)" @onclick="() => SetTravelers(Trip.Travelers - 1)">−</button>
+                        <strong>@Trip.Travelers</strong>
+                        <button disabled="@(Session.IsBusy || Trip.Travelers >= 12)" @onclick="() => SetTravelers(Trip.Travelers + 1)">+</button>
+                    </span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Days</span>
+                    <strong>@Trip.Days.Count</strong>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Budget (ZAR)</span>
+                    <strong>@Money.Format(Trip.EstimatedBudget)</strong>
+                </div>
+            </div>
+            @if (_edited)
+            {
+                <div class="edited-hint">✏️ You edited the plan — the agent will see it on your next message. Try <em>“update the budget”</em>.</div>
+            }
+        </div>
+
+        @if (Trip.Hotel is { Name.Length: > 0 } hotel)
+        {
+            <div class="hotel-pick">
+                <span class="hotel-pick-icon">🏨</span>
+                <div>
+                    <div class="hotel-pick-name">@hotel.Name</div>
+                    <div class="muted small">@Money.Format(hotel.PricePerNight) / night · demo price · picked from the A2UI cards</div>
+                </div>
+            </div>
+        }
+
+        @if (Trip.Booking is { } booking)
+        {
+            <div class="booked">
+                <div class="booked-title">🎉 Booked</div>
+                <div class="booked-code">@booking.ConfirmationCode</div>
+                <div class="muted small">@booking.Nights nights · @Money.Format(booking.Total) · applied via STATE_DELTA (JSON Patch)</div>
+            </div>
+        }
+
+        <ol class="days">
+            @for (var d = 0; d < Trip.Days.Count; d++)
+            {
+                var dayIndex = d;
+                var day = Trip.Days[d];
+                <li id="day-@day.Day" class="day @(Session.HighlightedDay == day.Day ? "highlight" : "")">
+                    <div class="day-head">
+                        <span class="day-num">Day @day.Day</span>
+                        <span class="day-title">@day.Title</span>
+                    </div>
+                    <ul>
+                        @for (var a = 0; a < day.Activities.Count; a++)
+                        {
+                            var activityIndex = a;
+                            <li>
+                                <span>@day.Activities[a]</span>
+                                <button class="remove" title="Remove" disabled="@Session.IsBusy" @onclick="() => RemoveActivity(dayIndex, activityIndex)">×</button>
+                            </li>
+                        }
+                    </ul>
+                </li>
+            }
+        </ol>
+    }
+</aside>
+
+@code {
+    [Parameter, EditorRequired] public TripAgentSession Session { get; set; } = default!;
+
+    private bool _edited;
+    private int _lastRun;
+
+    private TripView Trip => Session.Trip;
+
+    protected override void OnParametersSet()
+    {
+        if (Session.RunCount != _lastRun)
+        {
+            _lastRun = Session.RunCount;
+            _edited = false;
+        }
+    }
+
+    private void SetTravelers(int value)
+    {
+        _edited = true;
+        Session.EditState(state => state["travelers"] = value);
+    }
+
+    private void RemoveActivity(int day, int activity)
+    {
+        _edited = true;
+        Session.EditState(state =>
+        {
+            if (state["days"] is JsonArray days && days[day]?["activities"] is JsonArray activities && activity < activities.Count)
+            {
+                activities.RemoveAt(activity);
+            }
+        });
+    }
+}

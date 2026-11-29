@@ -1,0 +1,13 @@
+@* CheckBox: "label", "value" (bool, usually bound). Toggling writes back to the data model. *@
+
+<label class="a2ui-checkbox">
+    <input type="checkbox" checked="@(Node.Bool("value") == true)" disabled="@Node.Disabled"
+           @onchange="OnChange" />
+    <span>@Node.String("label")</span>
+</label>
+
+@code {
+    [Parameter, EditorRequired] public A2UINodeContext Node { get; set; } = default!;
+
+    private void OnChange(ChangeEventArgs e) => Node.Write("value", JsonValue.Create(e.Value is true));
+}

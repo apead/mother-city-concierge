@@ -1,0 +1,38 @@
+@* TextField: "label", value bound through "text" (v0.9 middleware) or "value" (toolkit prompts),
+   "textFieldType" (shortText|longText|number|obscured|date). Edits are written back to the data model. *@
+
+<label class="a2ui-field">
+    @if (Node.String("label") is { Length: > 0 } label)
+    {
+        <span class="a2ui-field-label">@label</span>
+    }
+    @if (Kind == "longText")
+    {
+        <textarea class="a2ui-input" rows="3" disabled="@Node.Disabled" value="@Value" @oninput="OnInput"></textarea>
+    }
+    else
+    {
+        <input class="a2ui-input" type="@InputType" disabled="@Node.Disabled" value="@Value"
+               placeholder="@(Node.String("placeholder") ?? "")" @oninput="OnInput" />
+    }
+</label>
+
+@code {
+    [Parameter, EditorRequired] public A2UINodeContext Node { get; set; } = default!;
+
+    private string ValueProperty => Node.Definition.ContainsKey("text") ? "text" : "value";
+
+    private string? Value => Node.String(ValueProperty);
+
+    private string Kind => Node.String("textFieldType") ?? Node.String("type") ?? "shortText";
+
+    private string InputType => Kind switch
+    {
+        "number" => "number",
+        "obscured" => "password",
+        "date" => "date",
+        _ => "text",
+    };
+
+    private void OnInput(ChangeEventArgs e) => Node.Write(ValueProperty, JsonValue.Create(e.Value?.ToString() ?? ""));
+}

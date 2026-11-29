@@ -1,0 +1,48 @@
+@* Resolves one component id against the catalog and renders it. Recursion is bounded so a
+   cyclic or hostile component graph cannot hang the renderer. *@
+
+@if (Scope is null || _context is null)
+{
+}
+else if (_depth > A2UIRenderScope.MaxDepth)
+{
+    <div class="a2ui-unknown">A2UI: maximum nesting depth reached</div>
+}
+else if (Scope.Catalog.TryGet(_context.ComponentType, out var componentType))
+{
+    <CascadingValue Value="_depth" Name="A2UIDepth">
+        <DynamicComponent Type="componentType" Parameters="_parameters" />
+    </CascadingValue>
+}
+else
+{
+    <div class="a2ui-unknown" title="Not in the catalog">@_context.ComponentType</div>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+
+    [Parameter] public string DataScope { get; set; } = "";
+
+    [CascadingParameter] internal A2UIRenderScope? Scope { get; set; }
+
+    [CascadingParameter(Name = "A2UIDepth")] public int ParentDepth { get; set; }
+
+    private int _depth;
+    private A2UINodeContext? _context;
+    private Dictionary<string, object?>? _parameters;
+
+    protected override void OnParametersSet()
+    {
+        _depth = ParentDepth + 1;
+        if (Scope?.Surface.GetComponent(Id) is { } definition)
+        {
+            _context = new A2UINodeContext(Scope, definition, Id, DataScope, _depth);
+            _parameters = new() { ["Node"] = _context };
+        }
+        else
+        {
+            _context = null;
+        }
+    }
+}

@@ -1,0 +1,24 @@
+<div class="weather">
+    <div class="weather-main">
+        <div class="weather-icon">@Str("icon")</div>
+        <div>
+            <div class="weather-city">@Str("city")</div>
+            <div class="weather-cond">@Str("conditions")</div>
+        </div>
+        <div class="weather-temp">@Int("temperatureC")°</div>
+    </div>
+    <div class="weather-meta">
+        <span>H @Int("highC")° · L @Int("lowC")°</span>
+        <span>💧 @Int("humidityPercent")%</span>
+        <span>💨 @Int("windKph") km/h</span>
+        <span class="muted">backend tool · get_weather</span>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public JsonElement Weather { get; set; }
+
+    private string Str(string name) => Weather.TryGetProperty(name, out var v) ? v.GetString() ?? "" : "";
+
+    private int Int(string name) => Weather.TryGetProperty(name, out var v) && v.TryGetInt32(out var i) ? i : 0;
+}

@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="AGUIShowcase.AppHost/AGUIShowcase.AppHost.csproj" />
+  <Project Path="AGUIShowcase.ServiceDefaults/AGUIShowcase.ServiceDefaults.csproj" />
+  <Project Path="AGUIShowcase.AgentServer/AGUIShowcase.AgentServer.csproj" />
+  <Project Path="AGUIShowcase.Web/AGUIShowcase.Web.csproj" />
+  <Project Path="AGUI.A2UI.Blazor/AGUI.A2UI.Blazor.csproj" />
+</Solution>

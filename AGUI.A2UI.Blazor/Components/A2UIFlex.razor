@@ -1,0 +1,40 @@
+@* Row / Column / List: "children" (explicit ids or a data-bound template), "justify", "align", "gap",
+   and for List a "direction" (vertical|horizontal). *@
+
+<div class="a2ui-flex a2ui-@Node.ComponentType.ToLowerInvariant()" style="@Style">
+    @foreach (var child in Node.Children())
+    {
+        <A2UINode @key="child" Id="@child.Id" DataScope="@child.DataScope" />
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public A2UINodeContext Node { get; set; } = default!;
+
+    private string Style
+    {
+        get
+        {
+            var horizontal = Node.ComponentType == "Row"
+                || (Node.ComponentType == "List" && Node.String("direction") == "horizontal");
+            var gap = Node.Number("gap") ?? 12;
+            return $"flex-direction:{(horizontal ? "row" : "column")};" +
+                   $"justify-content:{Map(Node.String("justify") ?? Node.String("distribution"), "start")};" +
+                   $"align-items:{Map(Node.String("align") ?? Node.String("alignment"), horizontal ? "stretch" : "stretch")};" +
+                   $"gap:{gap.ToString(System.Globalization.CultureInfo.InvariantCulture)}px;" +
+                   (horizontal ? "flex-wrap:wrap;" : "");
+        }
+    }
+
+    private static string Map(string? value, string fallback) => value switch
+    {
+        "start" => "flex-start",
+        "end" => "flex-end",
+        "center" => "center",
+        "spaceBetween" or "space-between" => "space-between",
+        "spaceAround" or "space-around" => "space-around",
+        "spaceEvenly" or "space-evenly" => "space-evenly",
+        "stretch" => "stretch",
+        _ => fallback == "start" ? "flex-start" : fallback,
+    };
+}

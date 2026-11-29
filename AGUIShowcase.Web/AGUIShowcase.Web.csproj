@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <PackageReference Include="Markdig" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.AI" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" ExcludeAssets="all" NoWarn="NU1510;NU1605" />
+    <PackageReference Include="Microsoft.Extensions.AI" />
+  </ItemGroup>
+
+  <ItemGroup Label="AG-UI .NET SDK from NuGet">
+    <PackageReference Include="AGUI.Client" />
+    <PackageReference Include="AGUI.Protobuf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AGUIShowcase.ServiceDefaults\AGUIShowcase.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\AGUI.A2UI.Blazor\AGUI.A2UI.Blazor.csproj" />
+  </ItemGroup>
+
+</Project>

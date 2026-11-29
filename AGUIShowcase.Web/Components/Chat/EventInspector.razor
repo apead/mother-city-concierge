@@ -1,0 +1,73 @@
+<aside class="panel inspector">
+    <div class="panel-head">
+        <div>
+            <div class="panel-title">AG-UI events</div>
+            <div class="muted small">Live from <code>ChatResponseUpdate.RawRepresentation</code></div>
+        </div>
+        <div class="segmented small">
+            <button class="@(_tab == Tab.Events ? "on" : "")" @onclick="() => _tab = Tab.Events">Events</button>
+            <button class="@(_tab == Tab.State ? "on" : "")" @onclick="() => _tab = Tab.State">State</button>
+        </div>
+    </div>
+
+    @if (_tab == Tab.State)
+    {
+        <pre class="json">@Session.StateJson</pre>
+    }
+    else
+    {
+        <div class="event-summary">
+            @foreach (var g in Session.Events.GroupBy(e => Family(e.Type)).OrderBy(g => g.Key))
+            {
+                <span class="pill @g.Key">@g.Key <strong>@g.Count()</strong></span>
+            }
+        </div>
+        <div class="events">
+            @foreach (var e in Session.Events.AsEnumerable().Reverse().Take(200))
+            {
+                <div class="event @Family(e.Type) @(_selected == e.Seq ? "selected" : "")" @onclick="() => _selected = _selected == e.Seq ? null : e.Seq">
+                    <span class="event-run">#@e.Run</span>
+                    <span class="event-type">@e.Type</span>
+                    <span class="event-time">@e.At.ToString("HH:mm:ss.fff")</span>
+                </div>
+                @if (_selected == e.Seq)
+                {
+                    <pre class="json">@Pretty(e.Json)</pre>
+                }
+            }
+        </div>
+    }
+</aside>
+
+@code {
+    private enum Tab { Events, State }
+
+    [Parameter, EditorRequired] public TripAgentSession Session { get; set; } = default!;
+
+    private Tab _tab;
+    private int? _selected;
+
+    private static string Family(string type) => type switch
+    {
+        _ when type.StartsWith("RUN_", StringComparison.Ordinal) => "run",
+        _ when type.StartsWith("TEXT_", StringComparison.Ordinal) => "text",
+        _ when type.StartsWith("TOOL_", StringComparison.Ordinal) => "tool",
+        _ when type.StartsWith("STATE_", StringComparison.Ordinal) => "state",
+        _ when type.StartsWith("REASONING", StringComparison.Ordinal) => "reasoning",
+        _ when type.StartsWith("ACTIVITY_", StringComparison.Ordinal) => "activity",
+        _ => "other",
+    };
+
+    private static string Pretty(string json)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            return JsonSerializer.Serialize(doc.RootElement, new JsonSerializerOptions { WriteIndented = true });
+        }
+        catch (JsonException)
+        {
+            return json;
+        }
+    }
+}

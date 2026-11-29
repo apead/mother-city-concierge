@@ -1,0 +1,18 @@
+@* Button: "child" (label component), "variant" (primary|borderless|default), "action". *@
+
+<button type="button" class="a2ui-button a2ui-button-@(Node.String("variant") ?? "default")"
+        disabled="@(Node.Disabled || !Node.HasAction())"
+        @onclick="() => Node.DispatchActionAsync()">
+    @if (Node.ChildId() is { } child)
+    {
+        <A2UINode Id="@child" DataScope="@Node.DataScope" />
+    }
+    else
+    {
+        @(Node.String("label") ?? Node.String("text") ?? "OK")
+    }
+</button>
+
+@code {
+    [Parameter, EditorRequired] public A2UINodeContext Node { get; set; } = default!;
+}

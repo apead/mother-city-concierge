@@ -1,0 +1,18 @@
+@* Image: "url", "fit" (contain|cover|fill|none|scale-down), "variant" (icon|avatar|smallFeature|mediumFeature|largeFeature|header).
+   Only http(s) URLs are rendered — agent output is untrusted. *@
+
+@if (SafeUrl is { } url)
+{
+    <img class="a2ui-image a2ui-image-@(Node.String("variant") ?? "mediumFeature")"
+         src="@url" alt="@(Node.String("alt") ?? "")" loading="lazy"
+         style="object-fit:@(Node.String("fit") ?? "cover")" />
+}
+
+@code {
+    [Parameter, EditorRequired] public A2UINodeContext Node { get; set; } = default!;
+
+    private string? SafeUrl =>
+        Uri.TryCreate(Node.String("url"), UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
+            ? uri.ToString()
+            : null;
+}

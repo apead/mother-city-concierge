@@ -1,0 +1,16 @@
+@implements IDisposable
+
+@code {
+    [CascadingParameter] public AgentContext Context { get; set; } = default!;
+    [Parameter, EditorRequired] public TripAgentSession Session { get; set; } = default!;
+
+    private IDisposable? _subscription;
+
+    protected override void OnInitialized()
+    {
+        Session.AttachContext(Context);
+        _subscription = Context.RegisterOnStatusChanged(Session.UpdateStatus);
+    }
+
+    public void Dispose() => _subscription?.Dispose();
+}
