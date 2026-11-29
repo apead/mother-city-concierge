@@ -65,12 +65,14 @@ public class ScenarioTests
         var run = page.SubmitAsync("Book it");
         await Until(() => page.Timeline.OfType<ApprovalItem>().Any());
         var approval = page.Timeline.OfType<ApprovalItem>().Single();
+        Assert.False(trip.CanEdit);
         Assert.Contains("Cape Town", approval.Arguments);
         Assert.DoesNotContain("a2uiAction", page.Wire.Last(w => w.IsRequest).Detail);
         (approve ? approval.ApproveCommand : approval.RejectCommand).Execute(null);
         await run;
 
         AssertClean(page);
+        Assert.True(trip.CanEdit);
         Assert.Equal(approve, trip.IsBooked);
         Assert.Contains(approve ? "booked!" : "haven't booked", Reply(page));
 
@@ -159,6 +161,31 @@ public class ScenarioTests
 
         await page.SubmitAsync("hello");
         AssertClean(page);
+    }
+
+    [AvaloniaFact]
+    public async Task Stop_just_before_an_approval_appears_ends_the_run()
+    {
+        await using var harness = Start();
+        var page = harness.Page;
+        await page.SubmitAsync("Plan a trip to Paris");
+
+        // The first callback after RUN_FINISHED is the flush that precedes the approval.
+        var sent = page.Wire.Count;
+        harness.BeforePost = () =>
+        {
+            if (page.Wire.Count > sent && page.Wire[^1].Type == "RUN_FINISHED")
+            {
+                harness.BeforePost = null;
+                page.StopCommand.Execute(null);
+            }
+        };
+        var run = page.SubmitAsync("Book it");
+        await Until(() => run.IsCompleted);
+
+        Assert.Equal("Stopped", page.Status);
+        Assert.DoesNotContain(page.Timeline.OfType<ApprovalItem>(), a => a.IsOpen);
+        Assert.True(page.Surface.CanEdit);
     }
 
     [AvaloniaFact]

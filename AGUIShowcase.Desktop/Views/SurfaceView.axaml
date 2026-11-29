@@ -14,7 +14,7 @@
       <Grid ColumnDefinitions="150,*,Auto" IsVisible="{Binding HasPlan}">
         <StackPanel Spacing="3">
           <TextBlock Classes="muted" FontSize="12" Text="Travellers" />
-          <NumericUpDown Value="{Binding Travelers}" Minimum="1" Maximum="12" FormatString="0" />
+          <NumericUpDown Value="{Binding Travelers}" IsEnabled="{Binding CanEdit}" Minimum="1" Maximum="12" FormatString="0" />
         </StackPanel>
         <StackPanel Grid.Column="1" Spacing="8" Margin="16,0">
           <TextBlock Classes="muted" FontSize="12" Text="Length" />
@@ -40,7 +40,7 @@
           <TextBlock Classes="muted" Text="{Binding BookingLine}" TextWrapping="Wrap" />
         </StackPanel>
       </Border>
-      <ItemsControl ItemsSource="{Binding Days}">
+      <ItemsControl ItemsSource="{Binding Days}" IsEnabled="{Binding CanEdit}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
             <StackPanel Spacing="10" />
@@ -56,7 +56,7 @@
                     <DataTemplate x:DataType="vm:ActivityRow">
                       <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Text="{Binding Text, StringFormat='• {0}'}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                        <Button Grid.Column="1" Content="✕" FontSize="11" Padding="7,2" Background="Transparent"
+                        <Button Grid.Column="1" Classes="remove" Content="✕" FontSize="11" Padding="7,2" Background="Transparent"
                                 ToolTip.Tip="Remove" Command="{Binding RemoveCommand}" />
                       </Grid>
                     </DataTemplate>

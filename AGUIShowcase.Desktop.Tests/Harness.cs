@@ -29,8 +29,15 @@ public sealed class Harness : IAsyncDisposable
     {
         _server = server;
         Url = server.ClientOptions.BaseAddress.ToString();
-        Main = new MainViewModel(_http, Url, action => Dispatcher.UIThread.Post(action));
+        Main = new MainViewModel(_http, Url, action => Dispatcher.UIThread.Post(() =>
+        {
+            BeforePost?.Invoke();
+            action();
+        }));
     }
+
+    /// <summary>Runs on the UI thread ahead of each callback the app posts, to hit exact moments in a run.</summary>
+    public Action? BeforePost { get; set; }
 
     public string Url { get; }
 

@@ -82,6 +82,8 @@ public sealed partial class ScenarioViewModel : ObservableObject, IRunObserver
     [ObservableProperty]
     public partial string ThreadId { get; set; }
 
+    partial void OnIsRunningChanged(bool value) => Surface.CanEdit = !value;
+
     private bool CanSend => !IsRunning && !string.IsNullOrWhiteSpace(Draft);
 
     private bool IsIdle => !IsRunning;
@@ -170,6 +172,8 @@ public sealed partial class ScenarioViewModel : ObservableObject, IRunObserver
                 var requests = await Task.Run(
                     () => _session.RunAsync(server, message, state, forwarded, this, token), token);
                 await FlushAsync();
+                // Stop may have been clicked meanwhile, with no approval on screen yet to abandon.
+                token.ThrowIfCancellationRequested();
                 forwardedProps = null; // Delivered: a resumed run must not repeat the click.
 
                 if (requests.Count == 0)

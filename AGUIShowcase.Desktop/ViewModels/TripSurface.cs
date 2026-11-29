@@ -26,6 +26,13 @@ public sealed partial class TripSurface : ObservableObject
     [ObservableProperty]
     public partial bool IsEdited { get; set; }
 
+    /// <summary>
+    /// False while a run is in progress: its state was captured when it started, so an edit made
+    /// now would be overwritten, or disagree with a booking awaiting approval.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool CanEdit { get; set; } = true;
+
     public ObservableCollection<TripDayCard> Days { get; } = [];
 
     public bool HasPlan => _trip.Days.Count > 0;

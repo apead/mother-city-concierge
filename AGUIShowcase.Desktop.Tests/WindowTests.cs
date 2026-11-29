@@ -58,9 +58,20 @@ public class WindowTests
             var booking = page.SubmitAsync("Book it");
             await Until(() => page.Timeline.OfType<ApprovalItem>().Any());
             await Capture(window, shots, "hotels-approval");
+
+            // The plan cannot be edited while the booking waits for an answer.
+            var travellers = window.GetVisualDescendants().OfType<NumericUpDown>().Single();
+            var removers = window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("remove")).ToList();
+            Assert.NotEmpty(removers);
+            Assert.False(travellers.IsEffectivelyEnabled);
+            Assert.All(removers, b => Assert.False(b.IsEffectivelyEnabled));
+
             page.Timeline.OfType<ApprovalItem>().Single().ApproveCommand.Execute(null);
             await booking;
             await Capture(window, shots, "hotels-booked");
+            Assert.True(window.GetVisualDescendants().OfType<NumericUpDown>().Single().IsEffectivelyEnabled);
+            Assert.All(window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("remove")),
+                b => Assert.True(b.IsEffectivelyEnabled));
 
             // The protocol inspector with an event selected.
             page.SelectedWireEntry = page.Wire[0];
