@@ -74,7 +74,7 @@ public sealed partial class ToolCallItem(string name) : TimelineItem
     /// <summary>Settles a call that will never get its result.</summary>
     public void Abandon(string status)
     {
-        if (!IsCompleted)
+        if (!IsCompleted && !IsAbandoned)
         {
             Status = status;
             IsAbandoned = true;
