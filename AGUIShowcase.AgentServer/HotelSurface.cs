@@ -8,7 +8,7 @@ namespace AGUIShowcase.AgentServer;
 /// <summary>
 /// Builds the hotel picker as an A2UI v0.9 surface. The layout is authored here (the "fixed schema"
 /// pattern): basic catalog components (Column, Row, Card, Text, Button) plus one app-specific
-/// component, <c>StarRating</c>, which the Blazor app registers in its catalog. The agent only
+/// component, <c>StarRating</c>, which each client registers in its catalog. The agent only
 /// chooses the city; the hotel data and the layout come from this code.
 /// </summary>
 internal static class HotelSurface

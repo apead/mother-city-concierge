@@ -1,0 +1,76 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AGUIShowcase.Desktop.App"
+             RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <SolidColorBrush x:Key="PageBrush">#0F1117</SolidColorBrush>
+    <SolidColorBrush x:Key="PanelBrush">#171A23</SolidColorBrush>
+    <SolidColorBrush x:Key="CardBrush">#1F2330</SolidColorBrush>
+    <SolidColorBrush x:Key="LineBrush">#2C3142</SolidColorBrush>
+    <SolidColorBrush x:Key="AccentBrush">#7C6CF6</SolidColorBrush>
+    <!-- The accent, deepened so white text on it meets WCAG AA contrast. -->
+    <SolidColorBrush x:Key="UserBubbleBrush">#6554D9</SolidColorBrush>
+    <SolidColorBrush x:Key="MutedBrush">#9AA3B8</SolidColorBrush>
+    <SolidColorBrush x:Key="GoodBrush">#3FCF8E</SolidColorBrush>
+    <SolidColorBrush x:Key="BadBrush">#F2707A</SolidColorBrush>
+    <SolidColorBrush x:Key="WarnBrush">#F0B44C</SolidColorBrush>
+    <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas, Menlo, monospace</FontFamily>
+    <x:Double x:Key="ExpanderMinHeight">40</x:Double>
+    <StaticResource x:Key="ExpanderHeaderBackground" ResourceKey="CardBrush" />
+    <StaticResource x:Key="ExpanderHeaderBackgroundPointerOver" ResourceKey="LineBrush" />
+    <StaticResource x:Key="ExpanderHeaderBackgroundPressed" ResourceKey="LineBrush" />
+    <StaticResource x:Key="ExpanderHeaderBorderBrush" ResourceKey="LineBrush" />
+    <StaticResource x:Key="ExpanderHeaderBorderBrushPointerOver" ResourceKey="LineBrush" />
+    <StaticResource x:Key="ExpanderHeaderBorderBrushPressed" ResourceKey="LineBrush" />
+    <StaticResource x:Key="ExpanderContentBackground" ResourceKey="PanelBrush" />
+    <StaticResource x:Key="ExpanderContentBorderBrush" ResourceKey="LineBrush" />
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme />
+
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{StaticResource CardBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="14,10" />
+    </Style>
+    <Style Selector=":is(TextBlock).muted">
+      <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.heading">
+      <Setter Property="FontSize" Value="20" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector=":is(TextBlock).mono">
+      <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="TextBlock.tool-icon">
+      <Setter Property="Foreground" Value="{StaticResource GoodBrush}" />
+    </Style>
+    <Style Selector="TextBlock.tool-icon.abandoned">
+      <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    </Style>
+    <Style Selector="Expander">
+      <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <Style Selector="Border.a2ui-card">
+      <Setter Property="Background" Value="{StaticResource PanelBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="12" />
+    </Style>
+    <Style Selector="Button.suggestion">
+      <Setter Property="CornerRadius" Value="999" />
+      <Setter Property="Margin" Value="0,0,8,8" />
+      <Setter Property="Padding" Value="12,6" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem">
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Margin" Value="8,1" />
+      <Setter Property="Padding" Value="10,9" />
+    </Style>
+  </Application.Styles>
+</Application>

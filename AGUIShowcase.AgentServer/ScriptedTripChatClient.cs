@@ -12,7 +12,7 @@ namespace AGUIShowcase.AgentServer;
 /// An offline <see cref="IChatClient"/> that behaves like a tool-calling model for the demo script,
 /// so the showcase runs with no API key and no network. It streams reasoning and text token by
 /// token and emits real <see cref="FunctionCallContent"/>s, so everything downstream (function
-/// invocation, approvals, the AG-UI adapter, the Blazor client) is exercised exactly as it would
+/// invocation, approvals, the AG-UI adapter, the client) is exercised exactly as it would
 /// be with a hosted model.
 /// </summary>
 internal sealed partial class ScriptedTripChatClient : IChatClient
@@ -201,8 +201,13 @@ internal sealed partial class ScriptedTripChatClient : IChatClient
             yield break;
         }
 
+        // Only the web app declares the theme tool, so only it hears about it.
+        var themeLine = HasTool(options, TripTools.ChangeTheme)
+            ? "- 🎨 **Frontend tools** — *\"Switch to dark mode with a purple accent\"*"
+            : "";
+
         await foreach (var u in turn.TextAsync(
-            """
+            $$"""
             Hi, I'm **Mother City Concierge** 👋 — a travel agent built on **AG-UI for .NET**.
 
             Here's what I can show you:
@@ -210,7 +215,7 @@ internal sealed partial class ScriptedTripChatClient : IChatClient
             - 🗺️ **Shared state** — *"Plan a 3-day trip to Cape Town for 2"*, then edit the panel on the right
             - ✋ **Human in the loop** — *"Book it"*
             - 🏨 **Generative UI (A2UI)** — *"Find me a hotel in Cape Town"*
-            - 🎨 **Frontend tools** — *"Switch to dark mode with a purple accent"*
+            {{themeLine}}
             """, ct))
         {
             yield return u;
@@ -257,7 +262,7 @@ internal sealed partial class ScriptedTripChatClient : IChatClient
                     break;
 
                 case TripTools.SearchHotels:
-                    reply.Append("Here are some places to stay — these cards are **A2UI**: the agent described them, your Blazor app rendered them natively. Tap **Choose** on one. 🏨\n\n");
+                    reply.Append("Here are some places to stay — these cards are **A2UI**: the agent described them, your app rendered them natively. Tap **Choose** on one. 🏨\n\n");
                     break;
 
                 case TripTools.SelectHotel when json is { ValueKind: JsonValueKind.Object } hotel:

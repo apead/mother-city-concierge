@@ -12,6 +12,7 @@
   <ItemGroup>
     <ProjectReference Include="..\AGUIShowcase.AgentServer\AGUIShowcase.AgentServer.csproj" />
     <ProjectReference Include="..\AGUIShowcase.Web\AGUIShowcase.Web.csproj" />
+    <ProjectReference Include="..\AGUIShowcase.Desktop\AGUIShowcase.Desktop.csproj" />
   </ItemGroup>
 
 </Project>
