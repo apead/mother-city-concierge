@@ -173,6 +173,23 @@ public class ScenarioTests
     }
 
     [AvaloniaFact]
+    public async Task Approval_continuation_uses_the_server_address_from_the_start_of_the_run()
+    {
+        await using var harness = Start();
+        var page = harness.Page;
+        await page.SubmitAsync("Plan a trip to Paris");
+
+        var run = page.SubmitAsync("Book it");
+        await Until(() => page.Timeline.OfType<ApprovalItem>().Any());
+        harness.Main.ServerUrl = "htt";
+        page.Timeline.OfType<ApprovalItem>().Single().ApproveCommand.Execute(null);
+        await run;
+
+        AssertClean(page);
+        Assert.True(page.Surface.IsBooked);
+    }
+
+    [AvaloniaFact]
     public async Task Stop_just_before_an_approval_appears_ends_the_run()
     {
         await using var harness = Start();

@@ -158,6 +158,7 @@ public sealed partial class ScenarioViewModel : ObservableObject, IRunObserver
 
         try
         {
+            server = _server();
             while (true)
             {
                 Status = "Running…";
@@ -165,7 +166,6 @@ public sealed partial class ScenarioViewModel : ObservableObject, IRunObserver
                 _state = JsonNode.Parse(state.GetRawText());
                 ShowState();
 
-                server = _server();
                 var token = run.Token;
 
                 // Stream off the UI thread; observer callbacks are posted back in order.

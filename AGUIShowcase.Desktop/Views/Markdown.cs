@@ -48,20 +48,19 @@ public static class Markdown
         switch (block)
         {
             case ListBlock list:
-                var number = 1;
+                var number = int.TryParse(list.OrderedStart, out var start) ? start : 1;
+                var first = true;
                 foreach (var item in list.OfType<ListItemBlock>())
                 {
-                    if (number > 1)
+                    if (!first)
                     {
                         target.Add(new Run("\n"));
                     }
 
                     target.Add(new Run(list.IsOrdered ? $"{number}. " : "•  "));
                     number++;
-                    foreach (var child in item)
-                    {
-                        Add(target, child);
-                    }
+                    first = false;
+                    AddBlocks(target, item);
                 }
 
                 break;
@@ -76,12 +75,23 @@ public static class Markdown
                 target.Add(new Run(code.Lines.ToString()) { FontFamily = new FontFamily(CodeFont) });
                 break;
             case ContainerBlock container:
-                foreach (var child in container)
-                {
-                    Add(target, child);
-                }
-
+                AddBlocks(target, container);
                 break;
+        }
+    }
+
+    private static void AddBlocks(InlineCollection target, IEnumerable<Block> blocks)
+    {
+        var first = true;
+        foreach (var child in blocks)
+        {
+            if (!first)
+            {
+                target.Add(new Run("\n\n"));
+            }
+
+            Add(target, child);
+            first = false;
         }
     }
 

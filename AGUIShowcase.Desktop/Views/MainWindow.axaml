@@ -5,7 +5,7 @@
         x:Class="AGUIShowcase.Desktop.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="AG-UI Showcase · Avalonia + .NET 11"
-        Width="1440" Height="900" MinWidth="1000" MinHeight="620"
+        Width="1440" Height="900" MinWidth="1200" MinHeight="620"
         Background="{StaticResource PageBrush}">
   <Grid ColumnDefinitions="260,*">
 

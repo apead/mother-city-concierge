@@ -110,7 +110,7 @@ public sealed class A2UISurfaceState(string surfaceId)
     internal void NotifyChanged() => Changed?.Invoke(this, EventArgs.Empty);
 
     private static IEnumerable<string> Segments(string pointer) =>
-        pointer.Split('/', StringSplitOptions.RemoveEmptyEntries)
+        (pointer is "" or "/" ? [] : (pointer[0] == '/' ? pointer[1..] : pointer).Split('/'))
             .Select(s => s.Replace("~1", "/", StringComparison.Ordinal).Replace("~0", "~", StringComparison.Ordinal));
 }
 

@@ -30,6 +30,7 @@ public class WindowTests
         {
             await using var harness = Start();
             var window = new MainWindow { DataContext = harness.Main };
+            Assert.Equal(1200, window.MinWidth);
             window.Show();
             await harness.Main.CheckConnection();
             Assert.True(harness.Main.IsConnected);
