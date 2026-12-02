@@ -82,8 +82,12 @@ internal static class TripAgentEndpoint
             }
 
             // 4. Stream: IChatClient updates -> AG-UI events -> SSE or protobuf (negotiated).
-            var updates = chatClient.GetStreamingResponseAsync(ctx.Messages, ctx.ChatOptions, cancellationToken);
-            var events = updates.AsAGUIEventStreamAsync(ctx, cancellationToken);
+            //    The workaround restores approval interrupts that AGUI.Server 1.0.1 drops when the
+            //    client declares frontend tools; remove it once the packages move past 1.0.1.
+            var approvals = new ApprovalInterruptWorkaround([.. input.Tools?.Select(t => t.Name) ?? []]);
+            var updates = approvals.ObserveAsync(
+                chatClient.GetStreamingResponseAsync(ctx.Messages, ctx.ChatOptions, cancellationToken), cancellationToken);
+            var events = approvals.FixAsync(updates.AsAGUIEventStreamAsync(ctx, cancellationToken), cancellationToken);
             return AGUIResults.Events(events, httpContext, cancellationToken);
         });
     }
